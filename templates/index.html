@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LEMP-app — Tervetuloa</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:#D1E0DB; color:#213547; padding:3rem; }
+    header { margin-bottom:1.5rem; }
+    h1 { color:#406E5F; }
+    #time { font-weight:700; font-size:1.2rem; margin-top:1rem; }
+    .card { background: #FFFFFF; padding:1.25rem; border-radius:8px; box-shadow: 0 6px 18px rgba(33,53,71,0.06); max-width:680px; }
+    footer { margin-top:2rem; color:#6B6A6A; font-size:0.9rem; }
+    button { background:#406E5F;color:white;border:none;padding:0.5rem 0.9rem;border-radius:6px;cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <h1>Tervetuloa LEMP-esimerkkiin</h1>
+      <p>Tämä on LEMP-esimerkin  testaussivu.</p>
+    </header>
+
+    <section>
+      <p>Paina alla olevaa nappia hakeaksesi SQL-palvelimen kellonajan:</p>
+      <button id="refresh">Hae SQL-kellonaika</button>
+      <div id="time">Ei vielä haettu</div>
+    </section>
+
+    <footer>
+      <p>LEMP-demo — Linux, Nginx, MySQL, Python, Flask,  Gunicorn</p>
+    </footer>
+  </div>
+
+  <script>
+    async function fetchTime(){
+      const el = document.getElementById('time');
+      el.textContent = 'Haetaan...';
+      try {
+        const res = await fetch('/time');
+        if(!res.ok){ throw new Error('network response not ok'); }
+        const data = await res.json();
+        if(data.time){
+          el.textContent = 'SQL-palvelimen kellonaika: ' + data.time;
+        } else if (data.error){
+          el.textContent = 'Virhe: ' + data.error;
+        } else {
+          el.textContent = 'Tuntematon vastaus';
+        }
+      } catch (err){
+        el.textContent = 'Virhe haussa: ' + err.message;
+      }
+    }
+
+    document.getElementById('refresh').addEventListener('click', fetchTime);
+
+    // hae automaattisesti sivun latauksessa
+    window.addEventListener('load', fetchTime);
+  </script>
+</body>
+</html>
